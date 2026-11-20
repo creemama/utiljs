@@ -1,21 +1,21 @@
 import { describe, it } from "node:test";
 import { expect } from "chai";
-import urls from "../index.js";
+import Urls from "../index.js";
 
 describe("Urls#urlToString", () => {
   it("converts URL content to a string", { timeout: 5000 }, async () => {
-    const str = await urls.urlToString({ url: "https://www.google.com" });
+    const str = await Urls.urlToString({ url: "https://www.google.com" });
     expect(str).to.be.a("string");
     expect(str.length).to.be.greaterThan(0);
   });
 
   it("converts URL content to a string with charset auto-detection or explicit encoding", async () => {
     // Test default/auto-detection.
-    const str = await urls.urlToString({ url: "https://www.google.com" });
+    const str = await Urls.urlToString({ url: "https://www.google.com" });
     expect(str).to.be.a("string");
 
     // Test explicit encoding override.
-    const strWithEncoding = await urls.urlToString({
+    const strWithEncoding = await Urls.urlToString({
       url: "https://www.google.com",
       encoding: "utf-8",
     });
@@ -24,8 +24,8 @@ describe("Urls#urlToString", () => {
 
   it("handles empty or undefined params", async () => {
     const methods = [
-      () => urls.urlToString(undefined),
-      () => urls.urlToString({}),
+      () => Urls.urlToString(undefined),
+      () => Urls.urlToString({}),
     ];
 
     for (const fn of methods) {
