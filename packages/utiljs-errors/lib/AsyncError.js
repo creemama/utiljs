@@ -33,6 +33,7 @@ function getErrorProperty(error, property) {
   } catch (e) {
     // JSON.stringify might throw the following, "TypeError: Converting circular
     // structure to JSON."
+    void e;
     return error;
   }
 }

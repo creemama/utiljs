@@ -45,7 +45,7 @@ function runExample0() {
   const promises = require("..");
   const promise1 = Promise.resolve(3);
   const promise2 = 42;
-  const promise3 = new Promise((resolve, reject) => {
+  const promise3 = new Promise((resolve, _reject) => {
     setTimeout(resolve, 100, "foo");
   });
   promises.all(promise1, promise2, promise3).then((values) => {
@@ -95,7 +95,7 @@ function runExample3() {
   }
   // #notifyPromise only returns a Promise.
   // Wrap #notifyPromise so that it handles both callbacks and Promises.
-  function notify(message, who, callback) {
+  function notify(_message, _who, _callback) {
     return promises.applyPromise(null, notifyPromise, arguments);
   }
   notify("Call back", "Hypnotoad", (error, message) => {
@@ -189,10 +189,10 @@ function runExample8() {
 
 function runExample9() {
   const promises = require("..");
-  const promise1 = new Promise((resolve, reject) => {
+  const promise1 = new Promise((resolve, _reject) => {
     setTimeout(resolve, 500, "one");
   });
-  const promise2 = new Promise((resolve, reject) => {
+  const promise2 = new Promise((resolve, _reject) => {
     setTimeout(resolve, 100, "two");
   });
   promises.race(promise1, promise2).then((value) => {

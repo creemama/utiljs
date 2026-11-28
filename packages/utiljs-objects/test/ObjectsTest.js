@@ -28,9 +28,7 @@ describe("Objects", () => {
     });
     it("should return false for falsey statements null and undefined", () => {
       expect(objects.isDefined(null)).to.be.false;
-      expect(objects.isDefined()).to.be.false;
-      let a;
-      expect(objects.isDefined(a)).to.be.false;
+      expect(objects.isDefined(undefined)).to.be.false;
     });
   });
 

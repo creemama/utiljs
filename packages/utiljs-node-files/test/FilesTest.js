@@ -146,18 +146,24 @@ describe("Files", function () {
       // The method fails if a URL as a string, not a URL object.
       await files
         .readLastLines("file://" + __filename, 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error.message).to.eql("file does not exist"));
 
       // The method fails if a URL does not use the file scheme.
       await files
         .readLastLines("http://www.google.com", 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error.message).to.eql("file does not exist"));
       if (global.URL)
         await files
           .readLastLines(new URL("http://www.google.com"), 3)
-          .then((lines) => assert.fail())
+          .then((_lines) => {
+            assert.fail();
+          })
           .catch((error) =>
             expect(error.message).to.eql("The URL must be of scheme file"),
           );
@@ -165,7 +171,9 @@ describe("Files", function () {
       // The method fails if path is a directory.
       await files
         .readLastLines(__dirname, 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) =>
           expect(error.message).to.eql(
             "EISDIR: illegal operation on a directory, read",
@@ -175,27 +183,37 @@ describe("Files", function () {
       // The method fails if path is one of the primitive types other than string.
       await files
         .readLastLines(true, 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error).to.be.an.instanceof(TypeError));
       await files
         .readLastLines(null, 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error).to.be.an.instanceof(TypeError));
       await files
         .readLastLines(undefined, 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error).to.be.an.instanceof(TypeError));
       await files
         .readLastLines(1, 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error).to.be.an.instanceof(TypeError));
       await files
         .readLastLines(Symbol(__filename), 3)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error).to.be.an.instanceof(TypeError));
     });
     it("should fail with a callback if the path argument is invalid", (callback) => {
-      files.readLastLines(__dirname, 3, (error, lines) => {
+      files.readLastLines(__dirname, 3, (error, _lines) => {
         try {
           expect(error.message).to.eql(
             "EISDIR: illegal operation on a directory, read",
@@ -209,7 +227,9 @@ describe("Files", function () {
     it("should fail if the maxLineCount is invalid", async function () {
       await files
         .readLastLines(__filename, Symbol("5"))
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) =>
           expect(error.message).to.eql(
             "Cannot convert a Symbol value to a number",
@@ -219,38 +239,50 @@ describe("Files", function () {
     it("should fail if the encoding is invalid", async function () {
       await files
         .readLastLines(__filename, 3, false)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) =>
           expect(error.message).to.eql("Unknown encoding: false"),
         );
 
       await files
         .readLastLines(__filename, 3, NaN)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) =>
           expect(error.message).to.eql("Unknown encoding: NaN"),
         );
 
       await files
         .readLastLines(__filename, 3, 0)
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error.message).to.eql("Unknown encoding: 0"));
 
       await files
         .readLastLines(__filename, 3, "")
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) => expect(error.message).to.eql("Unknown encoding: "));
 
       await files
         .readLastLines(__filename, 3, "frog")
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) =>
           expect(error.message).to.eql("Unknown encoding: frog"),
         );
 
       await files
         .readLastLines(__filename, 3, Symbol("utf8"))
-        .then((lines) => assert.fail())
+        .then((_lines) => {
+          assert.fail();
+        })
         .catch((error) =>
           expect(error.message).to.eql(
             "Cannot convert a Symbol value to a string",
@@ -299,27 +331,25 @@ describe("Files", function () {
 
   describe("#diff(pathA, pathB, cb)", function () {
     it("should error if pathA is undefined", (callback) => {
-      let pathA;
-      files.diff(pathA, "/not/a/path", (error, result) => {
+      files.diff(undefined, "/not/a/path", (error, _result) => {
         expect(error).to.be.an.instanceof(TypeError);
         callback();
       });
     });
     it("should error if pathA is null", (callback) => {
-      files.diff(null, "/not/a/path", (error, result) => {
+      files.diff(null, "/not/a/path", (error, _result) => {
         expect(error).to.be.an.instanceof(TypeError);
         callback();
       });
     });
     it("should error if pathB is undefined", (callback) => {
-      let pathB;
-      files.diff("/not/a/path", pathB, (error, result) => {
+      files.diff("/not/a/path", undefined, (error, _result) => {
         expect(error).to.be.an.instanceof(TypeError);
         callback();
       });
     });
     it("should error if pathB is null", (callback) => {
-      files.diff("/not/a/path", null, (error, result) => {
+      files.diff("/not/a/path", null, (error, _result) => {
         expect(error).to.be.an.instanceof(TypeError);
         callback();
       });
@@ -877,7 +907,7 @@ describe("Files", function () {
     });
   });
 
-  describe("#readFiles(files, options, callback)", function (done) {
+  describe("#readFiles(files, options, callback)", function () {
     before(function (done) {
       waterfall(
         [

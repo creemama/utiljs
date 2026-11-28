@@ -457,7 +457,9 @@ module.exports = class Files {
     // We want to return undefined still.
     rimraf()
       .apply(null, args)
-      .then((_) => callback(null))
+      .then((_limit) => {
+        callback(null);
+      })
       .catch(callback);
   }
 

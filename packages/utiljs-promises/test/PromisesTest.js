@@ -36,7 +36,7 @@ describe("Promises", function () {
       // This does not cause failures in the unit test, but there is output.
       promises
         .callCallback(null, notify, "Return undefined")
-        .then((message) => {
+        .then((_message) => {
           throw new Error("Expected expected the function to never return.");
         })
         .catch((error) => {
@@ -215,7 +215,7 @@ describe("Promises", function () {
               null,
               notify,
               "Return undefined",
-              (error, value) => {
+              (error, _value) => {
                 callback(
                   new Error(
                     "We expected #callPromise to not call this callback.",
@@ -237,7 +237,7 @@ describe("Promises", function () {
     it("should properly handle a single, iterable argument", () => {
       const promise1 = Promise.resolve(3);
       const promise2 = 42;
-      const promise3 = new Promise((resolve, reject) => {
+      const promise3 = new Promise((resolve, _reject) => {
         setTimeout(resolve, 100, "foo");
       });
       return promises.all([promise1, promise2, promise3]).then((values) => {
@@ -247,7 +247,7 @@ describe("Promises", function () {
     it("should properly handle a single, iterable argument", () => {
       const promise1 = Promise.resolve(3);
       const promise2 = 42;
-      const promise3 = new Promise((resolve, reject) => {
+      const promise3 = new Promise((resolve, _reject) => {
         setTimeout(resolve, 100, "foo");
       });
       return promises.all(promise1, promise2, promise3).then((values) => {
@@ -452,10 +452,10 @@ describe("Promises", function () {
 
   describe("#race(iterable)", () => {
     it("should handle a single, iterable argument", () => {
-      const promise1 = new Promise((resolve, reject) => {
+      const promise1 = new Promise((resolve, _reject) => {
         setTimeout(resolve, 500, "one");
       });
-      const promise2 = new Promise((resolve, reject) => {
+      const promise2 = new Promise((resolve, _reject) => {
         setTimeout(resolve, 100, "two");
       });
       return promises.race([promise1, promise2]).then((value) => {
@@ -463,10 +463,10 @@ describe("Promises", function () {
       });
     });
     it("should handle multiple arguments", () => {
-      const promise1 = new Promise((resolve, reject) => {
+      const promise1 = new Promise((resolve, _reject) => {
         setTimeout(resolve, 500, "one");
       });
-      const promise2 = new Promise((resolve, reject) => {
+      const promise2 = new Promise((resolve, _reject) => {
         setTimeout(resolve, 100, "two");
       });
       return promises.race(promise1, promise2).then((value) => {

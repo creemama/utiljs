@@ -121,11 +121,10 @@ module.exports = class Timers {
 
     function recurse() {
       if (functions.length === 0) return;
-      if (!executing && Date.now() - lastRan > limitInMilliseconds) {
+      if (!executing && Date.now() - lastRan > limit) {
         lastRan = execute.apply(null, functions.shift());
         if (functions.length >= 1) recurse();
-      } else
-        t.setTimeout(recurse, limitInMilliseconds - (Date.now() - lastRan));
+      } else t.setTimeout(recurse, limit - (Date.now() - lastRan));
     }
 
     return function () {

@@ -24,15 +24,28 @@ export default defineConfig([
         ...globals.mocha,
       },
 
-      ecmaVersion: 12,
+      ecmaVersion: "latest",
       sourceType: "module",
     },
+  },
+  {
+    ignores: ["**/*.map", "**/dist/**/*.js"],
   },
   {
     files: ["**/*Test.js"],
 
     rules: {
       "no-unused-expressions": "off",
+    },
+  },
+  {
+    rules: {
+      "no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+        },
+      ],
     },
   },
 ]);

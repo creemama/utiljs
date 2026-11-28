@@ -87,7 +87,7 @@ describe("Timers#clearImmediate(immediate)", () => {
         ),
       );
     });
-    require("fs").readFile(__filename, "utf8", (string) => {
+    require("fs").readFile(__filename, "utf8", (_string) => {
       try {
         expect(numCalls).to.eql(0);
         if (numCalls === 0) done();
@@ -117,7 +117,7 @@ describe("Timers#clearTimeout(timeout)", () => {
       }
     }, 30);
     const timeout = timers.setTimeout(
-      (value) => {
+      (_value) => {
         ++numCalls;
         done(
           new Error(

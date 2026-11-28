@@ -112,7 +112,9 @@ function parseUrl(url) {
   try {
     return typeof url === "string" ? new URL(url) : url;
   } catch (err) {
-    throw new TypeError(`The provided URL "${url}" is invalid.`);
+    throw new TypeError(`The provided URL "${url}" is invalid.`, {
+      cause: err,
+    });
   }
 }
 
@@ -409,7 +411,7 @@ class Urls {
 
     try {
       return buffer.toString(encoding || "utf8");
-    } catch (err) {
+    } catch {
       // Fall back to utf8 if Node.js does not recognize the encoding.
       return buffer.toString("utf8");
     }
