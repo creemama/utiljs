@@ -27,17 +27,11 @@ npm_global=npm@12.2.2
 npm_globals='@babel/cli@7.29.7
 @babel/core@7.29.7
 c8@12.0.0
-lerna@10.1.1
 mocha@12.0.3
 '
 
 audit() {
 	npm audit
-	# We cannot run audit in subpackages without a package-lock.json.
-	npx lerna exec "npm install --package-lock-only --save-exact"
-	npx @util.js/node-lerna
-	# shellcheck disable=SC2046
-	rm $(find packages -name package-lock.json)
 }
 
 build() {
@@ -266,9 +260,7 @@ execute_prettier() {
 	find "$path" -type f |
 		grep -E "^(\./\.babelrc|$prefix.*\.(css|js|json|jsx|md|scss))$" |
 		grep -E -v "^.*/(dist|node_modules|target)/.*$" |
-		grep -E -v "^.*/package-lock\.json$" |
-		grep -E -v "^\./lerna\.json$" \
-			>target/prettier.txt
+		grep -E -v "^.*/package-lock\.json$" >target/prettier.txt
 
 	sort target/prettier.txt -o target/prettier.txt
 
@@ -391,7 +383,6 @@ publish() {
 	build
 	npm login --scope=@util.js
 	# Use `npm pack --dry-run` to do a dry run of what's published.
-	lerna publish --exact # This command bumps the version number.
 }
 
 run_docker_update() {
