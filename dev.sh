@@ -17,22 +17,7 @@ fi
 # set -o xtrace
 
 docker_image=utiljs-dev:0.42.1
-npm_dev_globals='eslint@10.14.0
-jsdoc@4.0.5
-jsdoc-to-markdown@9.1.3
-npm-check-updates@23.1.1
-prettier@3.9.10
-'
 npm_global=npm@12.2.2
-npm_globals='@babel/cli@7.29.7
-@babel/core@7.29.7
-c8@12.0.0
-mocha@12.0.3
-'
-
-audit() {
-	npm audit
-}
 
 build() {
 	clean
@@ -46,7 +31,7 @@ clean() {
 execute_babel() {
 	if [ -n "${2:-}" ] && [ -d "packages/$2" ]; then
 		printf "\033[1m%s\033[0m ... " "$2"
-		babel \
+		npx babel \
 			"packages/$2/lib" \
 			--out-dir "packages/$2/dist"
 		return $?
@@ -66,7 +51,7 @@ strings
 
 	for package in $packages; do
 		printf "\033[1m%s\033[0m ... " "utiljs-$package"
-		babel \
+		npx babel \
 			"packages/utiljs-$package/lib" \
 			--out-dir "packages/utiljs-$package/dist"
 	done
@@ -129,35 +114,6 @@ execute_docker() {
 		"$docker_image" "$@"
 }
 
-execute_eslint() {
-	# shellcheck disable=SC2039
-	local path
-	path="."
-	# shellcheck disable=SC2039
-	local prefix
-	prefix=""
-	if [ -n "${2:-}" ] && [ -d "packages/$2" ]; then
-		path="./packages/$2"
-		prefix="\./packages/$2/"
-	fi
-
-	mkdir -p target
-
-	find "$path" -type f |
-		grep -E "^$prefix.*\.js$" |
-		grep -E -v "^.*/(dist|node_modules|target)/.*$" \
-			>target/eslint.txt
-
-	sort target/eslint.txt -o target/eslint.txt
-
-	while read -r in; do
-		printf '%s\n' "$in"
-		eslint --fix "$in" || true
-	done <target/eslint.txt
-
-	rm -rf target/eslint.txt
-}
-
 execute_jsdoc() {
 	if [ -d "target/jsdoc" ]; then
 		rm -rf target/jsdoc
@@ -175,7 +131,7 @@ execute_jsdoc() {
 	fi
 
 	# shellcheck disable=SC2046
-	jsdoc \
+	npx jsdoc \
 		--destination target/jsdoc \
 		$(find "$path" -type f |
 			grep -E "^$prefix.*\.js$" |
@@ -205,7 +161,7 @@ execute_jsdoc2md() {
 	fi
 
 	# shellcheck disable=SC2046
-	jsdoc2md \
+	npx jsdoc2md \
 		$(find "$path" -type f |
 			grep -E "^$prefix.*\.js$" |
 			grep -E -v "^.*/(dist|node_modules|target)/.*$") \
@@ -215,7 +171,7 @@ execute_jsdoc2md() {
 execute_mocha() {
 	if [ -n "${2:-}" ] && [ -d "packages/$2" ]; then
 		cd "packages/$2"
-		c8 \
+		npx c8 \
 			--reporter html \
 			--reporter text \
 			--report-dir target/coverage \
@@ -229,7 +185,7 @@ execute_mocha() {
 			cd "$package"
 			if [ -d "test" ]; then
 				printf '%s\n' "Visting $package"
-				c8 \
+				npx c8 \
 					--reporter html \
 					--reporter text \
 					--report-dir target/coverage \
@@ -258,25 +214,19 @@ execute_prettier() {
 	mkdir -p target
 
 	find "$path" -type f |
-		grep -E "^(\./\.babelrc|$prefix.*\.(css|js|json|jsx|md|scss))$" |
+		grep -E "^(\./\.babelrc|$prefix.*\.(css|js|json|jsx|md|mjs|scss))$" |
 		grep -E -v "^.*/(dist|node_modules|target)/.*$" |
 		grep -E -v "^.*/package-lock\.json$" >target/prettier.txt
 
 	sort target/prettier.txt -o target/prettier.txt
 
-	while read -r in; do prettier --write "$in"; done <target/prettier.txt
+	while read -r in; do npx prettier --write "$in"; done <target/prettier.txt
 
 	rm -rf target/prettier.txt
 }
 
 install() {
 	npm install
-}
-
-install_dev_globals() {
-	# We do not need these global packages to run in GitHub Actions.
-	# shellcheck disable=SC2086
-	npm install --global $npm_dev_globals
 }
 
 install_globals() {
@@ -286,8 +236,6 @@ install_globals() {
 
 	# shellcheck disable=SC2086
 	npm install --global $npm_global
-	# shellcheck disable=SC2086
-	npm install --global $npm_globals
 }
 
 main() {
@@ -304,7 +252,6 @@ eslint - Run eslint in all packages.
 git - Run git setting GPG_TTY if not already set for signing commits.
 gitk - Run gitk.
 install - Run install in all packages.
-install-dev-globals - Install Node.js globals not needed by CI.
 install-globals - Install Node.js globals needed by CI.
 jsdoc - Run jsdoc in all packages.
 jsdoc2md - Run jsdoc2md in all packages.
@@ -322,7 +269,7 @@ update-dockerfile - Update the shellutil-dev image used in docker/Dockerfile.'
 	if [ -z "${1:-}" ]; then
 		main_exit_with_no_command_error "$command_help"
 	elif [ "$1" = "$(arg 0 $commands)" ]; then
-		audit
+		npm audit
 	elif [ "$1" = "$(arg 1 $commands)" ]; then
 		execute_babel "$@"
 	elif [ "$1" = "$(arg 2 $commands)" ]; then
@@ -337,7 +284,7 @@ update-dockerfile - Update the shellutil-dev image used in docker/Dockerfile.'
 	elif [ "$1" = "$(arg 6 $commands)" ]; then
 		run_docker_update_dockerfile
 	elif [ "$1" = "$(arg 7 $commands)" ]; then
-		execute_eslint "$@"
+		npx eslint --fix
 	elif [ "$1" = "$(arg 8 $commands)" ]; then
 		shift
 		shellutil/git.sh git "$@"
@@ -347,26 +294,24 @@ update-dockerfile - Update the shellutil-dev image used in docker/Dockerfile.'
 	elif [ "$1" = "$(arg 10 $commands)" ]; then
 		install
 	elif [ "$1" = "$(arg 11 $commands)" ]; then
-		install_dev_globals
-	elif [ "$1" = "$(arg 12 $commands)" ]; then
 		install_globals
-	elif [ "$1" = "$(arg 13 $commands)" ]; then
+	elif [ "$1" = "$(arg 12 $commands)" ]; then
 		execute_jsdoc "$@"
-	elif [ "$1" = "$(arg 14 $commands)" ]; then
+	elif [ "$1" = "$(arg 13 $commands)" ]; then
 		execute_jsdoc2md "$@"
-	elif [ "$1" = "$(arg 15 $commands)" ]; then
+	elif [ "$1" = "$(arg 14 $commands)" ]; then
 		execute_mocha "$@"
-	elif [ "$1" = "$(arg 16 $commands)" ]; then
+	elif [ "$1" = "$(arg 15 $commands)" ]; then
 		execute_prettier "$@"
-	elif [ "$1" = "$(arg 17 $commands)" ]; then
+	elif [ "$1" = "$(arg 16 $commands)" ]; then
 		publish
-	elif [ "$1" = "$(arg 18 $commands)" ]; then
+	elif [ "$1" = "$(arg 17 $commands)" ]; then
 		shellutil/format.sh shell-format
-	elif [ "$1" = "$(arg 19 $commands)" ]; then
+	elif [ "$1" = "$(arg 18 $commands)" ]; then
 		run_test "$@"
-	elif [ "$1" = "$(arg 20 $commands)" ]; then
+	elif [ "$1" = "$(arg 19 $commands)" ]; then
 		update
-	elif [ "$1" = "$(arg 21 $commands)" ]; then
+	elif [ "$1" = "$(arg 20 $commands)" ]; then
 		update_dockerfile
 	else
 		main_exit_with_invalid_command_error "$1" "$command_help"
@@ -399,7 +344,7 @@ run_test() {
 }
 
 update() {
-	for package in $npm_dev_globals $npm_global $npm_globals; do
+	for package in $npm_global; do
 		npm_update_package_version "$(printf %s "$package" | sed -E 's/(.+)@.*/\1/')"
 	done
 	update_npm_deps
