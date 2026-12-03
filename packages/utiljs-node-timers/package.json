@@ -2,7 +2,7 @@
   "author": "Chris Topher <c@creemama.com>",
   "dependencies": {
     "@util.js/privates": "0.42.1",
-    "cron": "4.4.0"
+    "cron": "4.4.2"
   },
   "description": "An object to hold JavaScript timers: https://nodejs.org/api/timers.html",
   "files": [

@@ -17,7 +17,7 @@ fi
 # set -o xtrace
 
 docker_image=utiljs-dev:0.42.1
-npm_global=npm@12.2.2
+npm_global=npm@12.2.3
 
 build() {
 	clean

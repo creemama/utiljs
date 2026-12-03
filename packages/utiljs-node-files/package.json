@@ -4,7 +4,7 @@
     "@util.js/objects": "0.42.1",
     "@util.js/promises": "0.42.1",
     "@util.js/strings": "0.42.1",
-    "graceful-fs": "4.2.11",
+    "graceful-fs": "4.2.12",
     "mkdirp": "3.0.1",
     "ncp": "2.0.0",
     "read-last-lines": "1.10.0",
