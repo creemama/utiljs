@@ -109,9 +109,7 @@ class Numbers {
 
   // http://stackoverflow.com/questions/14636536/how-to-check-if-a-variable-is-an-integer-in-javascript
   isInt(value) {
-    if (this.isNaN(value)) return false;
-    const x = this.parseFloat(value);
-    return (x | 0) === x;
+    return Number.isInteger(this.parseFloat(value));
   }
 
   isInteger() {
